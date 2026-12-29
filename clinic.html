@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عيادة العافية</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1a33;color:#f4f6fa;font:16px system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:12px}
+h1{color:#d9b45b;font-size:1.3rem}
+input,select,button{font:inherit;width:100%;padding:12px;margin:4px 0;border-radius:8px;border:1px solid #3a4c6e}
+input,select{background:#fff;color:#111}
+button{background:#d9b45b;color:#0b1a33;font-weight:700;border:0}
+.ok{background:#0f9d6e;color:#fff}
+.alt{background:#1d2f52;color:#fff}
+.row{display:flex;gap:6px;align-items:center}
+.line{border-bottom:1px solid #2a3b5e;padding:8px 0}
+.line span{flex:1}
+.line button{width:44px}
+[hidden]{display:none!important}
+#msg{position:fixed;bottom:12px;inset-inline:12px;padding:14px;border-radius:8px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>عيادة العافية</h1>
+
+<section id="login">
+  <input id="email" type="email" placeholder="البريد الإلكتروني">
+  <input id="pass" type="password" placeholder="كلمة المرور">
+  <button id="enter">دخول</button>
+</section>
+
+<section id="app" hidden>
+  <nav class="row">
+    <button class="alt" data-tab="sale">بيع</button>
+    <button class="alt" data-tab="add" id="addTab">المنتجات</button>
+    <button class="alt" data-tab="day">مبيعات اليوم</button>
+  </nav>
+
+  <div id="reader"></div>
+  <div id="scanBox">
+    <button class="ok" id="cam">تشغيل الماسح</button>
+    <div class="row"><input id="code" inputmode="numeric" placeholder="أو اكتب الباركود"><button id="go" style="width:90px">إضافة</button></div>
+    <label>أو اختر صورة باركود<input id="file" type="file" accept="image/*"></label>
+  </div>
+
+  <div id="sale" class="tab">
+    <select id="service"></select>
+    <div id="cart"></div>
+    <h2 id="total"></h2>
+    <label>المبلغ المدفوع (ريال)<input id="paid" type="number" min="0"></label>
+    <select id="method"><option value="cash">نقدي</option><option value="wallet">محفظة إلكترونية</option></select>
+    <input id="pname" placeholder="اسم المريض (مطلوب للآجل)">
+    <input id="pphone" type="tel" placeholder="رقم الهاتف">
+    <button class="ok" id="sell">حفظ الفاتورة</button>
+  </div>
+
+  <div id="add" class="tab" hidden>
+    <p>امسح الباركود أولاً. إن كان المنتج مسجلاً فستضاف دفعة جديدة له.</p>
+    <input id="bar" placeholder="الباركود">
+    <input id="name" placeholder="اسم المنتج أو الخدمة">
+    <input id="price" type="number" placeholder="سعر البيع">
+    <input id="min" type="number" placeholder="الحد الأدنى">
+    <label class="row"><input id="isService" type="checkbox" style="width:24px">خدمة (كشفية) بدون مخزون</label>
+    <input id="qty" type="number" placeholder="كمية الدفعة">
+    <input id="cost" type="number" placeholder="سعر شراء الوحدة">
+    <label>تاريخ الانتهاء<input id="exp" type="date"></label>
+    <button id="save">حفظ</button>
+  </div>
+
+  <div id="day" class="tab" hidden></div>
+  <button class="alt" id="out">تسجيل الخروج</button>
+</section>
+</main>
+<div id="msg" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+if (!window.supabase || !window.Html5Qrcode) {
+  const m = document.getElementById('msg');
+  m.textContent = 'تعذر تحميل مكتبات التطبيق. تحقق من الإنترنت ثم حدّث الصفحة.';
+  m.style.background = '#b3261e'; m.hidden = false;
+}
+</script>
+<script>
+const db = supabase.createClient(
+  'https://itzvgzwjzzrujauzfelx.supabase.co',
+  'sb_publishable_SNgbCt5VRNiQQOlYgUu-Ig_frc6B8zy');
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const money = n => Number(n).toLocaleString('en') + ' ريال';
+let products = [], cart = [], tab = 'sale', scanner, last = '', lastAt = 0, timer, busy = false;
+
+function beep(good) {
+  try {
+    const a = beep.ctx ||= new AudioContext(), o = a.createOscillator();
+    o.frequency.value = good ? 1200 : 250;
+    o.connect(a.destination); o.start(); o.stop(a.currentTime + (good ? .12 : .4));
+  } catch {}
+}
+function say(text, good = true) {
+  const m = $('msg');
+  m.textContent = text; m.style.background = good ? '#0f9d6e' : '#b3261e';
+  m.hidden = false; clearTimeout(timer);
+  timer = setTimeout(() => m.hidden = true, 4000);
+}
+const check = r => { if (r.error) throw r.error; return r.data; };
+const run = fn => async (...args) => {
+  try { await fn(...args); } catch (e) { beep(false); say(e.message, false); }
+};
+
+async function load() {
+  products = check(await db.from('products').select('*').eq('active', true).order('name'));
+  $('service').innerHTML = '<option value="">إضافة كشفية أو خدمة</option>' +
+    products.filter(p => p.is_service).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+}
+async function start() {
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return;
+  const me = check(await db.from('profiles').select('*').eq('id', session.user.id).single());
+  if (!me.active) { await db.auth.signOut(); throw new Error('الحساب غير مفعل'); }
+  $('login').hidden = true; $('app').hidden = false;
+  $('addTab').hidden = me.role !== 'admin';
+  await load(); draw();
+}
+
+function addToCart(p) {
+  const line = cart.find(l => l.p.id === p.id);
+  line ? line.qty++ : cart.push({ p, qty: 1 });
+  draw();
+}
+const total = () => cart.reduce((s, l) => s + l.p.sale_price * l.qty, 0);
+function draw() {
+  $('cart').innerHTML = cart.map((l, i) => `<div class="row line"><span>${esc(l.p.name)}<br>${money(l.p.sale_price * l.qty)}</span>
+    <button data-i="${i}" data-d="1">+</button><b>${l.qty}</b><button data-i="${i}" data-d="-1">−</button></div>`).join('');
+  $('total').textContent = 'الإجمالي: ' + money(total());
+  $('paid').value = total();
+}
+
+function found(code) {
+  code = code.trim();
+  if (!code) return;
+  const p = products.find(x => x.barcode === code);
+  if (tab === 'add') {
+    $('bar').value = code;
+    $('name').value = p ? p.name : '';
+    $('price').value = p ? p.sale_price : '';
+    $('min').value = p ? p.min_stock : '';
+    beep(true); say(p ? 'منتج مسجل: أدخل الدفعة' : 'باركود جديد: أدخل البيانات');
+  } else if (p) {
+    addToCart(p); beep(true); say('أضيف: ' + p.name);
+  } else { beep(false); say('باركود غير مسجل: ' + code, false); }
+}
+function onScan(code) {
+  const now = Date.now();
+  const repeat = code === last && now - lastAt < 2000;
+  last = code; lastAt = now;   // يجب إبعاد العلبة قبل مسحها مجدداً
+  if (!repeat) found(code);
+}
+async function stopCam() {
+  if (scanner?.isScanning) await scanner.stop();
+  $('cam').textContent = 'تشغيل الماسح';
+}
+$('cam').onclick = run(async () => {
+  if (scanner?.isScanning) return stopCam();
+  scanner ||= new Html5Qrcode('reader');
+  await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 150 } }, onScan);
+  $('cam').textContent = 'إيقاف الماسح';
+});
+$('file').onchange = run(async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  await stopCam();
+  scanner ||= new Html5Qrcode('reader');
+  try { found(await scanner.scanFile(f, false)); }
+  catch { throw new Error('لم يتم العثور على باركود في الصورة'); }
+  finally { e.target.value = ''; }
+});
+$('go').onclick = () => { found($('code').value); $('code').value = ''; };
+$('service').onchange = e => {
+  const p = products.find(x => x.id == e.target.value);
+  if (p) addToCart(p);
+  e.target.value = '';
+};
+$('cart').onclick = e => {
+  const { i, d } = e.target.dataset;
+  if (i === undefined) return;
+  cart[i].qty += Number(d);
+  if (!cart[i].qty) cart.splice(i, 1);
+  draw();
+};
+
+$('sell').onclick = run(async () => {
+  if (busy) return;
+  if (!cart.length) throw new Error('الفاتورة فارغة');
+  const paid = Number($('paid').value), name = $('pname').value.trim();
+  if (paid < total() && !name) throw new Error('اكتب اسم المريض للبيع الآجل');
+  busy = true; $('sell').disabled = true;
+  try {
+    let patient = null;
+    if (name) {
+      const phone = $('pphone').value.trim() || null;
+      let q = db.from('patients').select('id').eq('name', name);
+      q = phone ? q.eq('phone', phone) : q.is('phone', null);
+      patient = check(await q.limit(1))[0]?.id ??
+        check(await db.from('patients').insert({ name, phone }).select().single()).id;
+    }
+    const id = check(await db.rpc('create_sale', {
+      p_items: cart.map(l => ({ product_id: l.p.id, qty: l.qty })),
+      p_paid: paid, p_method: $('method').value, p_patient: patient }));
+    cart = []; $('pname').value = $('pphone').value = ''; draw();
+    beep(true); say('حفظت الفاتورة رقم ' + id);
+  } finally { busy = false; $('sell').disabled = false; }
+});
+
+$('save').onclick = run(async () => {
+  const service = $('isService').checked;
+  const barcode = $('bar').value.trim() || null, name = $('name').value.trim();
+  const qty = Number($('qty').value);
+  if (!name || $('price').value === '') throw new Error('أدخل الاسم وسعر البيع');
+  if (!service && !barcode) throw new Error('امسح الباركود');
+  if (!service && qty > 0 && ($('cost').value === '' || !$('exp').value))
+    throw new Error('أدخل سعر الشراء وتاريخ الانتهاء');
+  const data = { name, barcode, sale_price: Number($('price').value),
+    min_stock: Number($('min').value), is_service: service };
+  $('save').disabled = true;
+  try {
+    const old = barcode && products.find(p => p.barcode === barcode);
+    const p = check(await (old ? db.from('products').update(data).eq('id', old.id)
+      : db.from('products').insert(data)).select().single());
+    if (!service && qty > 0) check(await db.from('batches').insert({
+      product_id: p.id, quantity: qty, cost: Number($('cost').value), expiry_date: $('exp').value }));
+    await load();
+    ['bar','name','price','min','qty','cost','exp'].forEach(i => $(i).value = '');
+    $('isService').checked = false;
+    say('تم الحفظ');
+  } finally { $('save').disabled = false; }
+});
+
+async function today() {
+  const d = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Aden' });
+  const rows = check(await db.from('invoices').select('id,total')
+    .eq('status', 'active').gte('created_at', d + 'T00:00:00+03:00').order('id', { ascending: false }));
+  $('day').innerHTML = `<h2>${money(rows.reduce((s, r) => s + Number(r.total), 0))}</h2><p>عدد الفواتير: ${rows.length}</p>` +
+    rows.map(r => `<div class="line">فاتورة ${r.id}: ${money(r.total)}</div>`).join('');
+}
+document.querySelector('nav').onclick = run(async e => {
+  if (!e.target.dataset.tab) return;
+  tab = e.target.dataset.tab;
+  document.querySelectorAll('.tab').forEach(t => t.hidden = t.id !== tab);
+  $('scanBox').hidden = $('reader').hidden = tab === 'day';
+  if (tab === 'day') { await stopCam(); await today(); }
+});
+$('enter').onclick = run(async () => {
+  check(await db.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value }));
+  await start();
+});
+$('out').onclick = async () => { await db.auth.signOut(); location.reload(); };
+run(start)();
+</script>
+</body>
+</html>
