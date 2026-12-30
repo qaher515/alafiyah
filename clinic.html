@@ -5,51 +5,43 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>عيادة العافية</title>
 <style>
-:root{--ink:#5b2a41;--rose:#d9638c;--soft:#fce4ec;--line:#f6d3df}
+:root{--p:#6d4bc3;--b:#e6f3fd;--o:#f97316;--ink:#251c45}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:linear-gradient(170deg,#fff9fb,#fdeaf1 55%,#f9dbe7) fixed;color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+body{margin:0;background:#f8faff;color:var(--ink);font:16px/1.6 Cairo,system-ui,sans-serif}
 main{max-width:520px;margin:auto;padding:16px}
-header{text-align:center}
-header svg{width:170px;height:160px}
-h1{margin:0;font-size:1.7rem;color:#a8406a}
-header p{margin:0 0 16px;color:#a57588}
-input,select,button{font:inherit;width:100%;padding:13px 16px;margin:6px 0;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--ink)}
-input:focus,select:focus{outline:2px solid #eea6bf}
-button{border:0;font-weight:700;color:#fff;background:linear-gradient(180deg,#e57fa3,#cf527f);box-shadow:0 6px 14px #cf527f40,inset 0 1px #ffffff66}
-button:active{transform:translateY(2px)}
-.alt{color:#a8406a;background:linear-gradient(180deg,#fff,var(--soft));box-shadow:0 4px 12px #c2587f26}
-.alt.on{color:#fff;background:linear-gradient(180deg,#e57fa3,#cf527f)}
-#home button{padding:22px;font-size:1.2rem;border-radius:24px;margin:10px 0}
-.row{display:flex;gap:8px;align-items:center}
-.line{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;margin:10px 0;box-shadow:0 8px 20px #b64c751a}
-.line span{flex:1}
-.line h2{margin:0;color:#a8406a}
-.line button{width:44px;padding:8px}
-.warn{background:#fff4d6;border-color:#f2d488}.bad{background:#ffe0e3;border-color:#f3a3ad}
-[hidden]{display:none!important}
-#msg{position:fixed;bottom:14px;inset-inline:14px;padding:14px;border-radius:16px;text-align:center;color:#fff}
-
-body{background:#fbf5f8}
-.hero{position:relative;overflow:hidden;text-align:start;color:#fff;border-radius:28px;padding:18px 20px;margin-bottom:16px;background:radial-gradient(#ffffff40 1.5px,transparent 2px) 0 0/12px 12px,linear-gradient(120deg,#c8437a,#e9729c 60%,#f6a5c0);box-shadow:0 16px 32px #c8437a40}
-.hero::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:30px solid #ffffff1f;inset-inline-end:-90px;bottom:-130px}
-.brand{font-weight:700;margin-bottom:10px}
-.heroRow{display:flex;align-items:center;gap:10px}
+input,select,button{font:inherit;width:100%;padding:12px 14px;margin:5px 0;border-radius:12px;border:1px solid #dfe3f5;background:#fff;color:var(--ink)}
+button{border:0;font-weight:700;color:#fff;background:var(--p);box-shadow:0 2px 8px #251c4514;transition:transform .15s}
+button:active{transform:scale(.97)}
+.alt{background:var(--b);color:var(--p)}
+#sell,#save,#cam{background:var(--o)}
+.hero{display:block;border-radius:18px;padding:18px;margin-bottom:14px;background:linear-gradient(120deg,var(--p),#8b7be0 65%,#8cc8f5);color:#fff}
+.brand{font-weight:700}
+.heroRow{display:flex;align-items:center;gap:12px}
 .heroRow>div:first-child{flex:1}
-.hero h1{color:#fff;font-size:1.55rem;line-height:1.4}
-.hero p{color:#ffe9f1;margin:6px 0 0;font-size:.9rem}
-.pic{position:relative;z-index:1;width:130px;height:150px;flex:none;border-radius:70px 70px 22px 22px;background:#ffffffe6;display:grid;place-items:center;overflow:hidden}
-.pic svg{width:122px!important;height:120px!important}
+.hero h1{font-size:1.7rem;line-height:1.35;margin:8px 0}
+.hero p{margin:0;font-size:.9rem}
+.pic{width:110px;height:130px;border-radius:14px;background:#fff;overflow:hidden;display:grid;place-items:center}
+.pic svg{width:104px;height:100px;filter:hue-rotate(-75deg)}
 .pic img{width:100%;height:100%;object-fit:cover}
 .signed .hero h1,.signed .hero p,.signed .pic{display:none}
-.signed .brand{margin:0}
-#nav{background:#fff;border-radius:26px;padding:6px;box-shadow:0 10px 24px #b64c751f;margin-bottom:12px}
-#nav button{border-radius:99px;box-shadow:none;padding:10px 4px;font-size:.95rem}
-#nav .alt{background:transparent}
-#nav .alt.on{background:linear-gradient(120deg,#c8437a,#e9729c)}
-button,input,select{border-radius:99px}
-#home button{border-radius:24px;text-align:start;border-inline-start:8px solid #c8437a;background:#fff;color:#8c2f57;box-shadow:0 10px 24px #b64c7526}
-#home button::after{content:"←";float:left}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav button{display:flex;align-items:center;gap:14px;background:#fff;color:var(--ink);border:1px solid #e6e8f6;padding:16px;font-size:1.05rem}
+#nav .i{color:var(--p)}
+#nav button:first-child{flex-direction:column;justify-content:center;padding:30px;font-size:1.35rem;background:var(--o);color:#fff}
+#nav button:first-child .i{width:56px;height:56px;color:#fff}
+.row{display:flex;gap:8px;align-items:center}
+.line{background:#fff;border:1px solid #e9ebf7;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 2px 10px #251c450d}
+.line span{flex:1}
+.line h2{margin:0;color:var(--p);font-size:1.8rem}
+.line button{width:44px}
+.line svg.chart{width:100%;height:auto;direction:ltr}
+.warn{border-inline-start:6px solid var(--o);background:#fff7ed}.bad{border-inline-start:6px solid #dc2626;background:#fef2f2}
+.tab:not([hidden]),#nav:not([hidden]){animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+[hidden]{display:none!important}
+#msg{position:fixed;bottom:14px;inset-inline:14px;padding:14px;border-radius:12px;text-align:center;color:#fff}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" media="print" onload="this.media='all'">
 </head>
 <body>
 <main>
@@ -74,10 +66,7 @@ button,input,select{border-radius:99px}
 </section>
 
 <section id="app" hidden>
-  <nav id="nav">
-    <div class="row"><button class="alt" data-tab="day">اليوم</button><button class="alt" data-tab="bills">الفواتير</button><button class="alt" data-tab="stock">المخزون</button></div>
-    <div class="row"><button class="alt" data-tab="dues">المستحقات</button><button class="alt" data-tab="add">إضافة منتج</button></div>
-  </nav>
+  <nav id="nav"><button data-tab="sale"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M8 7v10M12 7v10M17 7v10"/></svg><span>ماسح الفواتير</span></button><button data-tab="bills"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/></svg><span>الفواتير</span></button><button data-tab="stock"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg><span>المخزن</span></button><button data-tab="dues"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h16v14H3zM3 10h18v6h-6a3 3 0 010-6"/></svg><span>مستحقات الشركات</span></button><button data-tab="add"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>إضافة المنتجات</span></button><button data-tab="day"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg><span>التقارير</span></button></nav>
 
   <div id="scanBox">
     <div id="reader"></div>
@@ -154,7 +143,7 @@ function say(text, good = true) {
 }
 const check = r => { if (r.error) throw r.error; return r.data; };
 const run = fn => async (...args) => {
-  try { await fn(...args); } catch (e) { beep(false); say(e.message, false); }
+  try { await fn(...args); } catch (e) { beep(false); say(e.message === 'Invalid login credentials' ? 'البريد أو كلمة المرور غير صحيحة' : e.message, false); }
 };
 
 async function load() {
@@ -177,7 +166,7 @@ async function open_() {
   }
   $('login').hidden = true; $('app').hidden = false; $('nav').hidden = !boss;
   document.body.classList.add('signed');
-  await load(); draw(); await show(boss ? 'day' : 'sale');
+  await load(); draw(); boss ? await menu() : await show('sale');
 }
 function addToCart(p) {
   const line = cart.find(l => l.p.id === p.id);
@@ -311,6 +300,28 @@ const views = {
     $('day').innerHTML = card('مبيعات اليوم<h2>' + money(sum(bills, 'total')) + '</h2>') +
       card('عدد الفواتير: ' + bills.length) + card('نقدي: ' + money(by('cash'))) +
       card('محفظة: ' + money(by('wallet'))) + card('آجل: ' + money(sum(bills, 'total') - sum(pays, 'amount')));
+    const dayOf = d => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Aden' });
+    const days = [...Array(7)].map((_, i) => dayOf(Date.now() - (6 - i) * 864e5));
+    const week = check(await db.from('invoices').select('total,created_at').eq('status', 'active').gte('created_at', days[0] + 'T00:00:00+03:00'));
+    const pts = check(await db.from('patients').select('created_at'));
+    const sales = days.map(d => sum(week.filter(x => dayOf(x.created_at) === d), 'total'));
+    const growth = days.map(d => pts.filter(x => dayOf(x.created_at) <= d).length);
+    const chart = (title, v, color, area) => {
+      const max = Math.max(...v, 1), p = v.map((n, i) => `${20 + i * 50},${110 - n / max * 90}`).join(' ');
+      return card(`${title} (الأعلى: ${max.toLocaleString('en')})<svg class="chart" viewBox="0 0 340 130">` +
+        (area ? `<polygon points="20,110 ${p} 320,110" fill="${color}" opacity=".25"/>` : '') +
+        `<polyline points="${p}" fill="none" stroke="${color}" stroke-width="3"/>` +
+        days.map((d, i) => `<text x="${20 + i * 50}" y="126" font-size="10" text-anchor="middle">${d.slice(8)}</text>`).join('') + '</svg>');
+    };
+    const parts = [['نقدي', by('cash'), '#6d4bc3'], ['محفظة', by('wallet'), '#8cc8f5'], ['آجل', Math.max(sum(bills, 'total') - sum(pays, 'amount'), 0), '#f97316']];
+    const all = parts.reduce((t, x) => t + x[1], 0);
+    let off = 0;
+    const donut = !all ? '' : card('توزيع دفع اليوم<svg class="chart" viewBox="0 0 340 130">' + parts.map(([n, v, c], i) => {
+      const pc = v / all * 100;
+      const out = `<circle cx="80" cy="65" r="45" fill="none" stroke="${c}" stroke-width="22" pathLength="100" stroke-dasharray="${pc} ${100 - pc}" stroke-dashoffset="${-off}"/><rect x="180" y="${32 + i * 28}" width="12" height="12" fill="${c}"/><text x="200" y="${43 + i * 28}" font-size="14">${n} ${Math.round(pc)}%</text>`;
+      off += pc; return out;
+    }).join('') + '</svg>');
+    $('day').innerHTML += chart('المبيعات خلال 7 أيام', sales, '#6d4bc3') + donut + chart('نمو عدد المريضات المسجلات', growth, '#2f8fd8', true);
   },
   async bills() {
     let q = db.from('invoices').select('id,total,created_at,invoice_items(quantity,unit_price,products(name))');
@@ -324,7 +335,7 @@ const views = {
     const rows = check(await db.from('admin_stock').select('*').order('name'));
     $('stock').innerHTML = rows.map(r => {
       const a = Number(r.available), cls = a <= r.ref_qty / 4 ? 'bad' : a <= r.ref_qty / 2 ? 'warn' : '';
-      return card(`<b>${esc(r.name)}</b> (${esc(r.company ?? 'بدون شركة')})<br>المتوفر: ${a}، المباع: ${r.sold}` +
+      return card(`<b>${esc(r.name)}</b> (${esc(r.company ?? 'بدون شركة')})<br>الداخل: ${a + Number(r.sold)}، المباع: ${r.sold}<br><b>المتبقي: ${a}</b>` +
         (cls ? '<br>⚠️ ' + (cls === 'bad' ? 'أوشك على النفاد' : 'وصل إلى النصف') : ''), cls);
     }).join('');
   },
@@ -335,13 +346,21 @@ const views = {
 };
 async function show(name) {
   tab = name;
-  document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === name));
+  $('nav').hidden = true;
+  $('out').textContent = boss ? 'العودة إلى القائمة' : 'رجوع';
   document.querySelectorAll('.tab').forEach(t => t.hidden = t.id !== tab);
   $('scanBox').hidden = !['sale', 'add'].includes(tab);
   await stopCam();
   if (views[tab]) await views[tab]();
 }
-$('nav').onclick = run(async e => { if (e.target.dataset.tab) await show(e.target.dataset.tab); });
+async function menu() {
+  tab = '';
+  await stopCam();
+  document.querySelectorAll('.tab').forEach(t => t.hidden = true);
+  $('scanBox').hidden = true; $('nav').hidden = false;
+  $('out').textContent = 'تسجيل الخروج';
+}
+$('nav').onclick = run(async e => { const b = e.target.closest('[data-tab]'); if (b) await show(b.dataset.tab); });
 $('find').onchange = run(views.bills);
 $('dues').onclick = run(async e => {
   const b = e.target, company = b.dataset.co;
@@ -364,7 +383,7 @@ $('enter').onclick = run(async () => {
   $('pass').value = '';
   await open_();
 });
-$('out').onclick = async () => { await stopCam(); if (boss) await db.auth.signOut(); location.reload(); };
+$('out').onclick = async () => { if (boss && tab) return menu(); await stopCam(); if (boss) await db.auth.signOut(); location.reload(); };
 </script>
 </body>
 </html>
